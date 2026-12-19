@@ -2,19 +2,27 @@
 
 # Astra Lie Detector
 
-**Face and voice analysis for Codex and ChatGPT Work using GPT-6.3 Astra.**
+**Face and voice analysis for GPT-6.3 Astra in Codex and ChatGPT Work.**
 
-Give Beyond Tahir’s video analysis skill a 10–20 second clip of one person speaking. It puts facial movement, voice pitch, volume and pauses on one timeline. Jump to a timestamp to check whether a cut clipped a word or a pause helped the punchline land.
-
-> **Can Astra detect lies from a video?** No. The 99.9% verdict in Beyond Tahir’s reel was scripted. The meter measures changes in a recording. It cannot determine honesty, intent or emotion.
+What changed as the speaker answered a question? Give Beyond Tahir’s video analysis skill a 10–20 second clip of one person speaking. Astra marks shifts in facial movement, pitch and volume on a timeline, along with pauses. Pick a timestamp to review the expression and the words around it.
 
 **[Get the skill](downloads/astra-signal-meter-v2.zip?raw=true)** · **[Try the sample report](examples/review.html?raw=true)** · **[Try the original meter](assets/Meter.html?raw=true)**
 
-Download the HTML files and open them in a browser. If GitHub shows the source code, select **Download raw file**. Both demos work offline without a camera, a personal recording or an API key.
+Download the HTML files and open them in a browser. If GitHub shows the source code, select **Download raw file**. Both demos work offline with the included examples.
 
-## How face and voice analysis works
+## How Astra Lie Detector works
 
-The Python skill uses FFmpeg to sample the video every 100 milliseconds. When OpenCV detects one face in consecutive frames, it tries to align them before comparing the upper and lower face. The audio track shows sound level in dBFS, estimated pitch in hertz and quiet intervals of at least 0.4 seconds. Gaps in a track mean the measurement was unavailable.
+The Python analyzer uses FFmpeg to sample the clip every 100 milliseconds. Astra uses those readings to point you to moments worth replaying.
+
+| What to review | How Astra checks it |
+| --- | --- |
+| Facial expressions | OpenCV locates a face and aligns consecutive views. The analyzer measures how much the upper and lower face regions change, so you can replay the expression in context. |
+| Face position | It tracks how far the center of the face moves relative to its width. A shift of 5% or more in a tenth of a second can trigger a marker. |
+| Voice pitch and volume | It estimates pitch in hertz and measures sound level in dBFS. It flags sudden changes, including a rise of at least 10 dB that reaches −35 dBFS or louder. |
+| Pauses | It marks quiet stretches of at least 0.4 seconds using a threshold based on the recording’s sound level. |
+| Spoken words | When the workspace lets Astra hear the clip or you supply a timestamped transcript, ask it to quote the words around a marker and compare them with the question and the pause. |
+
+**How does Astra pick a moment?** It gives priority to audio near full scale and moments when several changes coincide. The report highlights up to five moments at least one second apart and lists quiet intervals separately. Each marker shows what changed and when. To verify a claim, compare the speaker’s exact words with independent evidence.
 
 ### A five-second test with synthetic speech
 
@@ -38,9 +46,9 @@ Explore the [50 measurements](examples/timeline.csv), [summary](examples/summary
 2. Download the [skill ZIP](downloads/astra-signal-meter-v2.zip?raw=true). In **Codex**, extract its `astra-signal-meter` folder under your project’s `.agents/skills/`. In **ChatGPT Work**, upload the ZIP through Skills if your workspace supports skill uploads.
 3. Attach a 10–20 second clip with one person facing the camera. For clearer pitch readings, use the take before adding music. Choose **Astra 6.3 · Face & Voice** or paste this request.
 
-> Use $astra-signal-meter to review the first 20 seconds of my clip. Pick up to three moments worth replaying. Give me timestamps, tell me what changed and suggest one edit I can try. Include the interactive report and CSV.
+> Use $astra-signal-meter to review the first 20 seconds of this answer. Pick up to three moments where the speaker pauses or their face or voice changes. Give me the timestamps and describe what changed. If you can hear the clip or have a transcript, quote the exact words around each moment. Include the interactive report and CSV.
 
-The skill keeps its install name, `astra-signal-meter`. It checks the selected host and model before reading a clip. If the host hides the model name, it asks you to confirm the selection. This check cannot authenticate or change the model.
+The skill uses the install name `astra-signal-meter`. It checks the selected host and model before reading a clip. If the host hides the model name, it asks you to confirm the selection.
 
 ### Read your video analysis report
 
@@ -60,9 +68,9 @@ The browser dial combines scene movement and sound level. For separate face and 
 
 ## Where does the skill process my video?
 
-The scripts run wherever your workspace runs Python. That can be your computer or a remote server in a cloud workspace. The analyzer makes no network requests and removes temporary decoded media. Reports contain measurements and notes without source frames or audio. Review recordings with permission and keep personal reports private.
+The scripts run wherever your workspace runs Python. That can be your computer or a remote server in a cloud workspace. The analyzer processes the file there and removes temporary decoded media. Reports contain measurements and notes. The source frames and audio stay out of the report. Review recordings with permission and keep personal reports private.
 
-Shadows can change the face track, music can register as pitch and a camera bump can shift the framing. The software cannot identify a person or establish who made a sound. Never use the readings to judge credibility or make decisions about someone.
+Shadows can change the face track, music can register as pitch and a camera bump can shift the framing. Replay the original clip to check for these effects. Keep judgments about a person’s credibility separate from the meter readings.
 
 <details>
 <summary><strong>Set up Python and check the installation</strong></summary>
@@ -89,9 +97,9 @@ Use the full repository with dependencies installed and Node.js 18 or later. Fro
 node --test tests/*.test.cjs
 ```
 
-For the optional face-detection tests, set `ASTRA_TEST_FACE` to a local copy of the scikit-image `astronaut.png` test image. Tests cover signal measurements, missing data, session checks, exports and viewer interactions. They do not test deception detection.
+For the optional face-detection tests, set `ASTRA_TEST_FACE` to a local copy of the scikit-image `astronaut.png` test image. Tests cover signal measurements, missing data, session checks, exports and viewer interactions.
 
-Read the [skill instructions](SKILL.md) for session handling and the [measurement notes](references/measurements.md) for limitations. The original meter includes its font licenses. No personal footage is bundled.
+Read the [skill instructions](SKILL.md) for session handling and the [measurement notes](references/measurements.md) for thresholds and limitations. The original meter includes its font licenses. The examples use controlled test material.
 
 </details>
 
