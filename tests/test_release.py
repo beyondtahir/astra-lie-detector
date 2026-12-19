@@ -15,7 +15,8 @@ from report import render  # noqa: E402
 
 class ReleaseTests(unittest.TestCase):
     def test_install_archive_matches_source(self):
-        files = ["SKILL.md", "requirements.txt", "agents/openai.yaml",
+        files = ["SKILL.md", "LICENSE", "SECURITY.md", "agents/openai.yaml",
+                 "requirements.txt", "requirements-lock.txt",
                  "assets/review.html", "references/measurements.md",
                  "scripts/check.py", "scripts/review.py", "scripts/report.py",
                  "scripts/runtime.py", "scripts/signals.py"]
@@ -24,6 +25,15 @@ class ReleaseTests(unittest.TestCase):
             self.assertCountEqual(archive.namelist(), [prefix + p for p in files])
             for path in files:
                 self.assertEqual(archive.read(prefix + path), (ROOT / path).read_bytes(), path)
+
+    def test_locked_packages_cover_requirements(self):
+        requirements = (ROOT / "requirements.txt").read_text(encoding="utf-8")
+        lock = (ROOT / "requirements-lock.txt").read_text(encoding="utf-8")
+        names = re.findall(r"^([\w.-]+)\s*[<>=!~]", requirements, re.M)
+        pins = re.findall(r"^([\w.-]+)==[\d.]+\s+--hash=sha256:[0-9a-f]{64}\b",
+                          lock.replace("\\\n", " "), re.M)
+        self.assertTrue(names)
+        self.assertCountEqual(names, pins)
 
     def test_readme_assets(self):
         readme = (ROOT / "README.md").read_text(encoding="utf-8")

@@ -75,15 +75,18 @@ Shadows can change the face track, music can register as pitch and a camera bump
 <details>
 <summary><strong>Set up Python and check the installation</strong></summary>
 
-Use Python 3.9+, FFmpeg and ffprobe. From the skill folder, create an isolated environment with NumPy and OpenCV.
+Install FFmpeg and ffprobe first. For the tested setup, use Python 3.12 and the [dependency lock file](requirements-lock.txt) included in the skill ZIP. It pins NumPy and OpenCV and lets pip verify the downloaded packages against their SHA-256 hashes.
 
 ```sh
-python3 -m venv .venv
-.venv/bin/python -m pip install -r requirements.txt
+python3.12 -m venv .venv
+.venv/bin/python -m pip install --only-binary=:all: --require-hashes -r requirements-lock.txt
+.venv/bin/python -m pip check
 .venv/bin/python scripts/check.py
 ```
 
-On Windows, use `.venv\Scripts\python.exe`. The readiness check tests the face detector on a blank image and measures a 160 Hz reference tone. Tell the agent to use this environment when running [the review script](scripts/review.py).
+On Windows, create the environment with `py -3.12 -m venv .venv` and use `.venv\Scripts\python.exe` for the remaining commands. For another Python version (3.9+) or a platform that needs different wheels, create a fresh environment with that interpreter and use `python -m pip install -r requirements.txt` inside it. The [version ranges](requirements.txt) allow the exact packages to vary.
+
+The readiness check tests the face detector on a blank image and measures a 160 Hz reference tone. Tell the agent to use this environment when running [the review script](scripts/review.py).
 
 </details>
 
@@ -102,6 +105,12 @@ For the optional face-detection tests, set `ASTRA_TEST_FACE` to a local copy of 
 Read the [skill instructions](SKILL.md) for session handling and the [measurement notes](references/measurements.md) for thresholds and limitations. The original meter includes its font licenses. The examples use controlled test material.
 
 </details>
+
+## License and security
+
+You may use Astra for personal and commercial work, including paid client projects. Redistribution or resale of the software or skill requires permission from Beyond Tahir. See the [license](LICENSE) for copying and distribution terms.
+
+Use the [private reporting instructions](SECURITY.md) for security issues. Keep sensitive details and personal recordings out of public discussions.
 
 ---
 

@@ -1,0 +1,22 @@
+Astra Lie Detector License
+
+Copyright (c) 2026 Beyond Tahir
+
+This license covers Beyond Tahir's original code, skill instructions and
+documentation for Astra Lie Detector, including the astra-signal-meter
+download and the offline meter.
+
+You may download, install and run the software for personal and commercial
+use. You may make the copies you need for those uses, including internal
+use within your organization. You may use the analysis results in your
+own work, including paid client work.
+
+You must obtain permission from Beyond Tahir before redistributing or
+reselling the software or skill, in whole or in part. This applies to
+original and modified copies, whether shared separately or bundled with
+another product. To request permission, open a licensing issue at
+https://github.com/beyondtahir/astra-lie-detector/issues
+
+Third-party components, including the fonts embedded in the meter, retain
+their own licenses. This license leaves intact rights granted by applicable
+law and the GitHub Terms of Service. All other rights are reserved.
