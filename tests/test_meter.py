@@ -141,8 +141,9 @@ class SignalMeterTests(unittest.TestCase):
     def test_no_remote_dependencies(self):
         page = (ROOT / "assets" / "Meter.html").read_text(encoding="utf-8")
         for marker in ("fetch(", "XMLHttpRequest", "sendBeacon(", "WebSocket(", "src=\"http",
-                       "url(http", "/Users/", "99.9", "Holmes", "Tahir lie.mp4"):
+                       "url(http", "/Users/", "99.9", "file://", "/home/"):
             self.assertNotIn(marker, page, marker)
+        self.assertNotRegex(page, r"(?i)\.(?:mp4|mov|m4v|webm|mkv|avi)\b")
         self.assertIn("cannot tell whether someone is lying", page)
 
 

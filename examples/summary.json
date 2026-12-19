@@ -1,0 +1,49 @@
+{
+  "start_s": 0.0,
+  "end_s": 5.0,
+  "sample_count": 50,
+  "sample_rate_hz": 10,
+  "one_face_samples": 50,
+  "aligned_pairs": 49,
+  "no_face_intervals_s": [],
+  "multiple_face_intervals_s": [],
+  "audio_track": true,
+  "audio_samples": 50,
+  "near_limit_samples": 0,
+  "quiet_threshold_dbfs": -40.8,
+  "quiet_intervals_s": [
+    [
+      0.0,
+      0.5
+    ],
+    [
+      4.2,
+      5.0
+    ]
+  ],
+  "pitch_samples": 18,
+  "median_pitch_hz": 127.75,
+  "pitch_p10_hz": 102.17,
+  "pitch_p90_hz": 159.13,
+  "p90_level_dbfs": -16.79,
+  "lower_change_p90": 23.88,
+  "upper_change_p90": 0.0,
+  "moments": [
+    {
+      "time_s": 0.5,
+      "observations": [
+        "Lower-face region changed during periodic audio",
+        "Sound rose by at least 10 dB"
+      ]
+    },
+    {
+      "time_s": 3.1,
+      "observations": [
+        "Lower-face region changed during periodic audio",
+        "Sound rose by at least 10 dB"
+      ]
+    }
+  ],
+  "limits": "These observations describe visible changes and sound. They cannot establish honesty, intent, emotional state, identity or who produced the audio.",
+  "test_note": "Controlled demo with a still photograph, a changing patch over the lower face and synthesized speech."
+}
