@@ -2,17 +2,21 @@
 
 # Astra Lie Detector
 
-**The meter from Beyond Tahir’s reel, built for GPT-6.3 Astra in Codex and ChatGPT Work.**
+**Face and voice analysis for Codex and ChatGPT Work using GPT-6.3 Astra.**
 
-Give it 20 seconds of a talking-head video. It finds moments worth replaying, shows what changed in the picture and sound, and suggests one thing to try on your next take.
+Give Beyond Tahir’s video analysis skill a 10–20 second clip of one person speaking. It puts facial movement, voice pitch, volume and pauses on one timeline. Jump to a timestamp to check whether a cut clipped a word or a pause helped the punchline land.
 
-> **Can it catch a lie?** No. The 99.9% verdict in the reel was scripted. The meter measures changes in a recording. It cannot determine honesty, intent or emotion.
+> **Can Astra detect lies from a video?** No. The 99.9% verdict in Beyond Tahir’s reel was scripted. The meter measures changes in a recording. It cannot determine honesty, intent or emotion.
 
 **[Get the skill](downloads/astra-signal-meter-v2.zip?raw=true)** · **[Try the sample report](examples/review.html?raw=true)** · **[Try the original meter](assets/Meter.html?raw=true)**
 
 Download the HTML files and open them in a browser. If GitHub shows the source code, select **Download raw file**. Both demos work offline without a camera, a personal recording or an API key.
 
-## The five-second experiment
+## How face and voice analysis works
+
+The Python skill uses FFmpeg to sample the video every 100 milliseconds. When OpenCV detects one face in consecutive frames, it tries to align them before comparing the upper and lower face. The audio track shows sound level in dBFS, estimated pitch in hertz and quiet intervals of at least 0.4 seconds. Gaps in a track mean the measurement was unavailable.
+
+### A five-second test with synthetic speech
 
 Can we make the face and voice tracks jump together without anyone speaking on camera? We used a still photo, changed a small patch over the lower face and added synthetic speech.
 
@@ -28,7 +32,7 @@ Can we make the face and voice tracks jump together without anyone speaking on c
 
 Explore the [50 measurements](examples/timeline.csv), [summary](examples/summary.json) or [method and thresholds](references/measurements.md). A blank pitch value means the estimate was unavailable.
 
-## Review your own clip
+## Install the skill in Codex or ChatGPT Work
 
 1. Select **GPT-6.3 Astra** in Codex or ChatGPT Work. Use a workspace that can run Python and FFmpeg.
 2. Download the [skill ZIP](downloads/astra-signal-meter-v2.zip?raw=true). In **Codex**, extract its `astra-signal-meter` folder under your project’s `.agents/skills/`. In **ChatGPT Work**, upload the ZIP through Skills if your workspace supports skill uploads.
@@ -38,7 +42,7 @@ Explore the [50 measurements](examples/timeline.csv), [summary](examples/summary
 
 The skill keeps its install name, `astra-signal-meter`. It checks the selected host and model before reading a clip. If the host hides the model name, it asks you to confirm the selection. This check cannot authenticate or change the model.
 
-### What you get back
+### Read your video analysis report
 
 | File | Use it to |
 | --- | --- |
@@ -46,7 +50,7 @@ The skill keeps its install name, `astra-signal-meter`. It checks the selected h
 | [timeline.csv](examples/timeline.csv) | Inspect individual readings every 100 milliseconds against the original clip time. |
 | [summary.json](examples/summary.json) | Check quiet sections, usable face comparisons, pitch coverage and audio peaks. |
 
-## The original six-second meter
+## Try the offline motion and audio meter
 
 [![Screenshot of the browser meter at 4.23 seconds with moving colored bars, a dial and separate motion and audio readings](docs/images/meter.jpg)](assets/Meter.html?raw=true)
 
@@ -54,9 +58,9 @@ Open [Meter.html](assets/Meter.html?raw=true) and press **Run demo**. The pictur
 
 The browser dial combines scene movement and sound level. For separate face and voice measurements, use the Python skill above.
 
-## Before you share a report
+## Where does the skill process my video?
 
-Use recordings you have permission to review. The scripts process files in the host’s execution environment, which can be remote in a cloud workspace. The analyzer makes no network requests and removes temporary decoded media. Reports contain measurements and notes without source frames or audio. Keep personal reports private.
+The scripts run wherever your workspace runs Python. That can be your computer or a remote server in a cloud workspace. The analyzer makes no network requests and removes temporary decoded media. Reports contain measurements and notes without source frames or audio. Review recordings with permission and keep personal reports private.
 
 Shadows can change the face track, music can register as pitch and a camera bump can shift the framing. The software cannot identify a person or establish who made a sound. Never use the readings to judge credibility or make decisions about someone.
 
