@@ -1,70 +1,50 @@
 # Astra 6.3 Signal Meter
 
-**Beyond Tahir** · A local video meter for editors and creators
+**Beyond Tahir · Face and voice review for Codex and ChatGPT Work**
 
-Find the moment a shot changes or the soundtrack gets louder. Play a clip, watch the needle move and export a CSV of readings. The six-second example uses animated bars and a test tone. No account or API key is required.
+Use a short talking-head recording to see **where to replay, what changed and what to try next**. Separate timelines show upper and lower facial-region activity, position changes, sound level and estimated pitch. The analysis flags quiet sections and near-limit audio and reports where a reliable comparison was unavailable.
 
-> The reel’s 99.9% ending was scripted. This independent project measures changes in the picture and sound. It cannot detect lies, determine intent or verify claims. It does not call an Astra model.
+The 99.9% ending in the reel was scripted. This project measures video and audio signals. It cannot establish whether a person is lying, identify a speaker, infer intent or assign a credibility score.
 
-## Try it in six seconds
+## Start a review
 
-1. Download [Meter.html](assets/Meter.html) using GitHub’s **Download raw file** button, or open it from the downloaded project. GitHub’s source preview does not run the app.
-2. Open the saved file in a current browser and press **Run demo**. A tone plays in the final two seconds.
-3. Watch the picture hold still, the bars start moving at 2 seconds, then the audio meter rise at 4 seconds.
-4. Select **Open video** for a local clip or choose **Use camera** to request camera and microphone access. Use **Stop camera** to release both. Pausing alone does not release them. Switching to another tab stops the live camera.
-5. Select **Save readings (.csv)** before seeking, replaying or changing the source. These actions reset the log. It holds the latest 6,000 samples.
+1. Select **GPT-6.3 Astra** in Codex or ChatGPT Work. Availability depends on the account. The workflow requires an observed or user-confirmed model selection. It cannot change the host’s model or provide tamper-proof model verification.
+2. Use the folder containing `SKILL.md` with `scripts/`, `assets/`, `references/`, `agents/` and `requirements.txt`. In Codex, put this folder under your project’s `.agents/skills/astra-signal-meter/`. In ChatGPT Work, use **Skills → Add → Upload from your computer** if your workspace enables uploads, or attach the package and request installation. The host must support script execution with the prerequisites below.
+3. Provide a 10–20 second video with one front-facing speaker and minimal background noise.
 
-The viewer bundles its fonts, code and sample. Media stays on the device. Camera access depends on browser permissions and may require a secure context. If the camera is unavailable, use **Open video**. A browser may lack support for a particular codec.
+> Use $astra-signal-meter to review my delivery. Show the pauses and volume changes, check whether the camera framing stays steady and give me one thing to practise. Include the timeline and CSV.
 
-## Use as an agent skill
+In ChatGPT Work, select the installed skill by name or use the same request in ordinary language. The skill uses the selected model to interpret results. The signal measurements use local Python code and require no model API key. The `--host`, `--model` and `--selection` parameters describe the observed session and are checked for consistency. They are declarations, not authentication. The offline tools cannot force a host to choose Astra.
 
-Use the folder containing [SKILL.md](SKILL.md), `agents/`, `scripts/` and `assets/`. Keep the files together. For a local Codex installation, place the folder at `~/.agents/skills/astra-signal-meter/`, or at `.agents/skills/astra-signal-meter/` inside a project. Start a new session and try one of these prompts.
+## Dependencies
 
-- “Use $astra-signal-meter to run the built-in check and explain what changes at two and four seconds.”
-- “Use $astra-signal-meter to inspect seconds 12–22 of my clip. Give me the three strongest moments and a CSV.”
-
-The command-line analyzer requires Python 3.9 or newer and both `ffmpeg` and `ffprobe` on PATH. It uses the Python standard library. The HTML viewer runs independently.
-
-## Run the analyzer
-
-From the project root, run the built-in check, export the demo or measure your own file.
+Use Python 3.9 or later with FFmpeg and ffprobe available on PATH. Install Python dependencies in an isolated environment if needed.
 
 ```sh
-python3 scripts/measure.py --self-test
-python3 scripts/measure.py --demo --start 1.5 --seconds 4 --out demo.csv
-python3 scripts/measure.py "my clip.mp4" --start 12 --seconds 10 --out readings.csv
+python3 -m venv .venv
+.venv/bin/python -m pip install -r requirements.txt
 ```
 
-The command writes a JSON summary to standard output. Omit `--out` if you only want the summary. Choose a new CSV filename each time. The analyzer accepts local MP4, MOV, M4V, WebM, MKV and AVI files. It scans the first 30 seconds by default, with a maximum of 120 seconds per run. For longer work, use successive windows. Each window starts with zero motion because there is no preceding reference frame.
+On Windows the interpreter is `.venv\\Scripts\\python.exe`. The Python workflow uses the OpenCV frontal-face cascade distributed with the full wheel. There are no external tracking services or model downloads at runtime.
 
-## Read the results
+## Results
 
-| CSV column | What it measures |
-| --- | --- |
-| `time_s` | Sample start in seconds on the source timeline |
-| `motion_0_100` | Picture change between sampled frames |
-| `audio_0_100` | Sound amplitude, including speech, background noise and music |
-| `signal_0_100` | Average of motion and audio with equal weight |
+- **review.html** — offline timeline. Select any track or jump to a highlighted moment.
+- **timeline.csv** — measurements at 100 ms intervals, on the original time axis.
+- **summary.json** — coverage, quiet intervals, pitch distribution and markers.
 
-The analyzer compares 96 × 64 grayscale frames at 10 Hz. A mean pixel difference of 16 reaches the motion ceiling. Audio uses 100 ms windows of 8 kHz mono samples. Root mean square amplitude is multiplied by 440 and capped at 100. Missing audio samples leave the CSV audio cell blank and contribute zero to the average. Recorded silence has a measured value of zero. Peaks are the highest nonzero windows spaced at least one second apart. Sample times and durations are estimates at 0.1-second resolution.
+The analyzer works on local video in the host’s execution environment. For a cloud workspace, that environment can be remote. The analyzer makes no network requests. Work with clips you have permission to review. Temporary decoded files are removed after each run. The output contains no source frames, voice recording or speaker identity. Use a fresh output path and keep reports private if they concern another person.
 
-The browser samples the video during playback, compares color channels, measures live waveform amplitude and smooths the needle. Its CSV logs the unsmoothed values. A browser may present missing audio as silence. Use the Python analyzer to distinguish the two and get reproducible timestamps. A camera pan, sudden lighting change or loud music can move the needle.
+Use [measurement notes](references/measurements.md) for units, thresholds and failure cases. A frontal face detector can miss profiles and occluded faces. A change near the mouth can come from a shadow. A periodic tone or music can be mistaken for voice pitch. Detection and alignment do not establish identity across cuts.
 
-## Check your copy
+## Verify the implementation
 
-The self-test decodes the actual embedded clip and checks the three stages. Sample results from Python 3.9.6 and FFmpeg 9.0.1 are shown below. Small codec differences are expected.
-
-| Demo interval | Motion | Audio | Combined mean |
-| --- | ---: | ---: | ---: |
-| 0–2 s · still and quiet | 0.02 | 0.00 | 0.01 |
-| 2–4 s · moving bars | 30.84 | 0.00 | 15.42 |
-| 4–6 s · bars and tone | 31.92 | 26.90 | 29.41 |
-
-Run the automated checks with Python and Node.js 18 or newer. Tests use generated media and simulated browser devices. They do not open a physical camera or microphone.
+From the repository root with dependencies installed, run the following checks. The tests use small generated fixtures. Optionally set `ASTRA_TEST_FACE` to a local copy of the standard scikit-image `astronaut.png` test image to include frontal-face detection checks. Node 18+ is used only for the viewer tests.
 
 ```sh
+python3 scripts/check.py
 python3 -m unittest discover -s tests -v
-node --test tests/viewer.test.cjs
+node --test tests/*.test.cjs
 ```
 
-The embedded Barlow Condensed and JetBrains Mono fonts include their SIL Open Font License notices in the HTML file.
+The original six-second [offline demo](assets/Meter.html) and `scripts/measure.py` remain for backward compatibility. They measure scene changes and sound levels only. The face and voice workflow uses `scripts/review.py` and `assets/review.html`. The legacy viewer includes the font licenses in its HTML. No user footage is distributed.
