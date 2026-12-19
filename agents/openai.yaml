@@ -1,0 +1,4 @@
+interface:
+  display_name: "Astra 6.3 Signal Meter"
+  short_description: "Find motion and sound peaks in local videos"
+  default_prompt: "Use $astra-signal-meter to find the busiest moments in my clip, export a CSV and explain the readings."
