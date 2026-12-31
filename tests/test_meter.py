@@ -149,3 +149,10 @@ class SignalMeterTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class IntervalTypeTests(unittest.TestCase):
+    def test_bool_and_text_intervals_rejected(self):
+        for start, seconds in [(True, 1), (0, True), ("0", 1), (0, None), (0, float("inf"))]:
+            with self.subTest(start=start, seconds=seconds), self.assertRaises(ValueError):
+                measure.validate_interval(start, seconds)
