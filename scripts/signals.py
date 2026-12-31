@@ -1,5 +1,6 @@
 """Measure visible changes and waveform properties, without face or speaker identification."""
 import math
+import operator
 from pathlib import Path
 import cv2 as cv
 import numpy as np
@@ -13,13 +14,18 @@ PITCH_FLOOR, PITCH_CEILING = 70, 400
 
 def pitch(segment):
     """Estimate a periodic component with a normalized difference function on 50 ms."""
-    x = segment.astype(np.float64)
-    x -= x.mean()
-    if len(x) < 800 or np.mean(x*x) < 1e-6:
+    x = np.asarray(segment, dtype=np.float64)
+    if x.ndim != 1 or len(x) < 800 or not np.all(np.isfinite(x)):
+        return None
+    x = x - x.mean()
+    if np.mean(x*x) < 1e-6:
         return None
     hi = math.ceil(AUDIO / PITCH_FLOOR)
-    spectrum = np.fft.rfft(x, n=2048)
-    corr = np.fft.irfft(spectrum * spectrum.conj(), n=2048)[:hi+2]
+    # The transform must cover the whole segment plus the longest lag;
+    # a fixed 2048-point FFT silently truncated longer inputs.
+    size = 1 << (len(x) + hi).bit_length()
+    spectrum = np.fft.rfft(x, n=size)
+    corr = np.fft.irfft(spectrum * spectrum.conj(), n=size)[:hi+2]
     energy = np.r_[0.0, np.cumsum(x*x)]
     lags = np.arange(hi+2)
     diff = np.maximum(0, energy[len(x)-lags] + energy[-1] - energy[lags] - 2*corr)
@@ -38,9 +44,15 @@ def pitch(segment):
 
 
 def sound_features(samples):
-    if not len(samples):
+    """Level, pitch and near-limit flag for one window of int16 PCM samples."""
+    values = np.asarray(samples)
+    if values.ndim != 1:
+        raise ValueError("Audio samples must be a one-dimensional sequence.")
+    if not len(values):
         return dict(level_dbfs=None, pitch_hz=None, near_limit=None)
-    x = samples.astype(np.float64)/32768
+    if not np.all(np.isfinite(values.astype(np.float64))):
+        raise ValueError("Audio samples must be finite numbers.")
+    x = values.astype(np.float64)/32768
     rms = float(np.sqrt(np.mean(x*x)))
     estimates = [f for i in (0,400,800) if (f := pitch(x[i:i+800])) is not None]
     return dict(level_dbfs=round(20*math.log10(max(1e-5, rms)), 1),
@@ -64,8 +76,21 @@ def detect(frame, detector):
 
 def aligned_change(prev, image, box, new_box):
     """Estimate head and camera displacement, then compare corresponding face regions."""
-    x, y, w, h = box
-    u, v, a, b = new_box
+    if prev.ndim != 2 or image.shape != prev.shape:
+        return {}
+    try:
+        coords = [operator.index(v) for v in (*box, *new_box)]
+        x, y, w, h, u, v, a, b = coords
+    except (TypeError, ValueError):
+        return {}
+    if w <= 0 or h <= 0 or a <= 0 or b <= 0:
+        return {}
+    if x < 0 or y < 0 or u < 0 or v < 0:
+        return {}
+    if x+w > prev.shape[1] or y+h > prev.shape[0]:
+        return {}
+    if u+a > image.shape[1] or v+b > image.shape[0]:
+        return {}
     if not .72 <= a/w <= 1.4 or math.hypot(u+a/2-x-w/2,v+b/2-y-h/2) > .40*w:
         return {}
     mask = np.zeros_like(prev)

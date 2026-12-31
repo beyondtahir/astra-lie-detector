@@ -37,7 +37,11 @@ def require_tools():
 
 
 def validate_interval(start, seconds):
-    if not math.isfinite(start) or not 0 <= start <= 1e9 or not 0.1 <= seconds <= 120:
+    if (isinstance(start, bool) or isinstance(seconds, bool)
+            or not isinstance(start, (int, float))
+            or not isinstance(seconds, (int, float))
+            or not math.isfinite(start) or not math.isfinite(seconds)
+            or not 0 <= start <= 1e9 or not 0.1 <= seconds <= 120):
         raise ValueError("Use a non-negative start and a length from 0.1 to 120 seconds.")
 
 
@@ -83,7 +87,9 @@ def score_frames(tmp, start, seconds, audio):
             change = 0 if previous is None else sum(abs(a-b) for a, b in zip(previous, frame)) / SIZE
             previous = frame
             motion = min(100.0, change * 100 / 16)
-            pcm = array.array("h", sound[i*2*WINDOW:(i+1)*2*WINDOW])
+            chunk = sound[i*2*WINDOW:(i+1)*2*WINDOW]
+            # A truncated final sample is incomplete data, not a crash.
+            pcm = array.array("h", chunk[:len(chunk) - len(chunk) % 2])
             if sys.byteorder != "little":
                 pcm.byteswap()
             level = None
