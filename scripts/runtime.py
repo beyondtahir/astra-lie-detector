@@ -7,7 +7,7 @@ HOSTS = ("codex", "chatgpt-work")
 
 
 def normalized(label):
-    return re.sub(r"[ _]+", "-", label.strip().lower())
+    return re.sub(r"[-_ ]+", "-", label.strip().lower()).strip("-")
 
 
 def require_session(host, model, basis, environment=None):

@@ -179,3 +179,49 @@ class Integration(unittest.TestCase):
 
 if __name__=='__main__':
     unittest.main()
+
+
+class EdgeCaseRegressions(unittest.TestCase):
+    def test_pitch_long_segment_and_bad_input(self):
+        for n in (800, 3200, 16000):
+            wave = np.sin(np.arange(n) * 2 * np.pi * 160 / 16000) * .5
+            self.assertAlmostEqual(signals.pitch(wave), 160, delta=.5)
+        self.assertIsNone(signals.pitch(np.full(800, np.nan)))
+        self.assertIsNone(signals.pitch(np.zeros((800, 2))))
+        self.assertIsNone(signals.pitch([]))
+
+    def test_sound_features_rejects_nonfinite_and_2d(self):
+        with self.assertRaises(ValueError):
+            signals.sound_features(np.array([np.nan] * 1600))
+        with self.assertRaises(ValueError):
+            signals.sound_features(np.zeros((1600, 2), dtype=np.int16))
+        tone = (np.sin(np.arange(1600) * 2 * np.pi * 160 / 16000) * 16000).astype(np.int16)
+        self.assertAlmostEqual(signals.sound_features(list(tone))["pitch_hz"], 160, delta=.5)
+
+    def test_aligned_change_invalid_boxes(self):
+        frame = np.zeros((100, 100), dtype=np.uint8)
+        for box, new in [((0, 0, 0, 50), (0, 0, 50, 50)),
+                         ((80, 80, 50, 50), (80, 80, 50, 50)),
+                         ((-10, -10, 50, 50), (-10, -10, 50, 50)),
+                         ((10.5, 10, 50, 50), (10, 10, 50, 50))]:
+            self.assertEqual(signals.aligned_change(frame, frame, box, new), {})
+
+    def test_summarize_nonfinite_is_missing_not_silence(self):
+        rows = [dict(time_s=i/10, face_count=1, upper_change=None, lower_change=None,
+                     shift_pct=None, level_dbfs=float("nan"), pitch_hz=float("inf"),
+                     near_limit=False) for i in range(10)]
+        report = review.summarize(rows, True, 1)
+        self.assertIsNone(report["p90_level_dbfs"])
+        self.assertIsNone(report["quiet_threshold_dbfs"])
+        self.assertEqual(report["quiet_intervals_s"], [])
+        json.dumps(report, allow_nan=False)
+        with self.assertRaises(ValueError):
+            review.summarize([], True, 1)
+        with tempfile.TemporaryDirectory() as folder:
+            with self.assertRaises(ValueError):
+                review.export(Path(folder) / "out", {}, [])
+
+    def test_model_label_separator_variants(self):
+        for label in ("GPT 6.3 Astra", "gpt--6.3--astra", " gpt_6.3_astra "):
+            self.assertEqual(
+                runtime.require_session("codex", label, "host", {})["model"], runtime.MODEL)

@@ -36,7 +36,11 @@ def run(tool, args, timeout=120):
 
 
 def extract(video, start, duration, tmp):
-    if not (0 <= start < 1e8 and .1 <= duration <= 120):
+    if (isinstance(start, bool) or isinstance(duration, bool)
+            or not isinstance(start, (int, float))
+            or not isinstance(duration, (int, float))
+            or not (math.isfinite(start) and math.isfinite(duration))
+            or not (0 <= start < 1e8 and .1 <= duration <= 120)):
         raise ValueError("Use a non-negative start and a length of 0.1 to 120 seconds.")
     if not video.is_file() or video.suffix.lower() not in {".mov",".mp4",".m4v",".mkv",".avi",".webm"}:
         raise ValueError("Choose a local MP4, MOV, M4V, MKV, AVI or WebM file.")
@@ -103,7 +107,9 @@ def analyze(video, start=0, duration=20):
 
 
 def percentile(values, level):
-    clean = [v for v in values if v is not None]
+    clean = [v for v in values
+             if isinstance(v, (int, float)) and not isinstance(v, bool)
+             and math.isfinite(v)]
     return round(float(np.percentile(clean,level)),2) if clean else None
 
 
@@ -122,6 +128,15 @@ def intervals(rows, field, condition, minimum, end):
 
 
 def summarize(rows, audio, duration):
+    if not rows:
+        raise ValueError("No samples to summarize.")
+    # A non-finite measurement is missing data, not silence or a peak;
+    # leaving it in would poison percentiles and break JSON export.
+    for r in rows:
+        for key in ("level_dbfs", "pitch_hz", "upper_change", "lower_change", "shift_pct"):
+            value = r.get(key)
+            if isinstance(value, float) and not math.isfinite(value):
+                r[key] = None
     start = rows[0]["time_s"]
     end = round(start + min(duration,len(rows)/HZ),6)
     def column(key):
@@ -177,6 +192,8 @@ def summarize(rows, audio, duration):
 
 
 def export(out, report, rows):
+    if not rows:
+        raise ValueError("No samples to export.")
     from report import render
     if out.exists() or out.is_symlink() or not out.parent.is_dir():
         raise ValueError("Choose a new output folder in an existing directory.")
